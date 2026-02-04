@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paying Survey | Free Tasks</title>
+    <style>
+        :root { --accent: #2ecc71; --premium: #f1c40f; --bg: #0d1117; --card: #161b22; --text-gray: #8b949e; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px 0; }
+        .container { background: var(--card); width: 95%; max-width: 450px; padding: 25px; border-radius: 28px; border: 1px solid #30363d; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+        
+        .logo { font-size: 1.5rem; font-weight: 900; color: #fff; text-transform: uppercase; margin-bottom: 25px; border-bottom: 3px solid var(--accent); display: inline-block; }
+        
+        /* Wallet Header */
+        .wallet { background: linear-gradient(135deg, #1c2128 0%, #0d1117 100%); padding: 30px; border-radius: 22px; border: 1px solid #30363d; margin-bottom: 25px; }
+        .bal-amount { font-size: 2.8rem; font-weight: 800; color: var(--accent); margin: 5px 0; }
+
+        /* Task Cards */
+        .card { background: #0d1117; padding: 22px; border-radius: 20px; border: 1px solid #30363d; margin: 15px 0; display: none; text-align: left; animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .badge { float: right; padding: 6px 14px; border-radius: 10px; font-weight: bold; font-size: 0.85rem; background: rgba(46, 204, 113, 0.1); color: var(--accent); }
+
+        /* Writing Logic */
+        textarea { width: 100%; height: 160px; background: #161b22; color: white; border: 1px solid #30363d; border-radius: 14px; padding: 18px; margin: 15px 0; box-sizing: border-box; font-size: 1.05rem; line-height: 1.6; outline: none; resize: none; }
+        .counter { font-size: 0.9rem; font-weight: bold; color: #e74c3c; margin-bottom: 12px; }
+        .counter.ready { color: var(--accent); }
+
+        .btn { width: 100%; padding: 18px; border-radius: 14px; border: none; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.3s; }
+        .btn-green { background: var(--accent); color: white; }
+        .btn-gold { background: var(--premium); color: #000; }
+        .btn:disabled { opacity: 0.2; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">PAYING SURVEY</div>
+    
+    <div class="wallet">
+        <div style="font-size: 0.8rem; color: var(--text-gray);">TOTAL EARNINGS</div>
+        <div class="bal-amount">KSh <span id="displayBal">0.00</span></div>
+    </div>
+
+    <div id="task1" class="card">
+        <span class="badge">KSh 50</span>
+        <h3 style="margin:0; color:var(--accent);">Quick Survey</h3>
+        <p style="color:var(--text-gray); font-size:0.95rem;">What is your primary goal for using Paying Survey? (Select and earn instantly)</p>
+        <button class="btn btn-green" onclick="complete(50, 't1')">FINISH & EARN KSH 50</button>
+    </div>
+
+    <div id="task2" class="card">
+        <span class="badge" style="color:var(--premium); background:rgba(241,196,15,0.1);">KSh 500</span>
+        <h3 style="margin:0; color:var(--premium);">Premium Writing</h3>
+        <p style="color:var(--text-gray); font-size:0.95rem;"><b>Question:</b> Describe your vision for your community in 5 years. (Min. 50 words)</p>
+        <textarea id="essayInput" placeholder="Start typing here..." oninput="checkWords()"></textarea>
+        <div id="wordLabel" class="counter">Words: 0 / 50</div>
+        <button id="subBtn" class="btn btn-gold" disabled onclick="complete(500, 't2')">SUBMIT FOR KSH 500</button>
+    </div>
+
+    <div id="task3" class="card">
+        <h3>Withdraw to M-Pesa</h3>
+        <p style="color:var(--text-gray);">Balance: <b>KSh 550.00</b></p>
+        <input type="number" id="phone" style="width:100%; padding:15px; border-radius:10px; border:1px solid #333; background:#000; color:#fff; margin-bottom:15px;" placeholder="07XXXXXXXX">
+        <button class="btn btn-green" onclick="withdraw()">WITHDRAW NOW</button>
+    </div>
+
+    <div id="done" style="display:none; padding:40px 0;">
+        <div style="font-size: 3rem;">💸</div>
+        <h2>Request Sent!</h2>
+        <p style="color:var(--text-gray);">KSh 550.00 is being processed. Check your M-Pesa soon.</p>
+    </div>
+</div>
+
+<script>
+    function refreshSite() {
+        // Load Balance
+        let balance = parseFloat(localStorage.getItem('free_bal')) || 0;
+        document.getElementById('displayBal').innerText = balance.toFixed(2);
+
+        // Hide/Show Logic
+        const done1 = localStorage.getItem('done1');
+        const done2 = localStorage.getItem('done2');
+        const done3 = localStorage.getItem('done3');
+
+        if (!done1) {
+            document.getElementById('task1').style.display = 'block';
+        } else if (!done2) {
+            document.getElementById('task2').style.display = 'block';
+        } else if (!done3) {
+            document.getElementById('task3').style.display = 'block';
+        } else {
+            document.getElementById('done').style.display = 'block';
+        }
+    }
+
+    function complete(amt, type) {
+        let current = parseFloat(localStorage.getItem('free_bal')) || 0;
+        localStorage.setItem('free_bal', current + amt);
+        if(type === 't1') localStorage.setItem('done1', 'true');
+        if(type === 't2') localStorage.setItem('done2', 'true');
+        location.reload();
+    }
+
+    function checkWords() {
+        let t = document.getElementById('essayInput').value.trim();
+        let w = t ? t.split(/\s+/).length : 0;
+        document.getElementById('wordLabel').innerText = "Words: " + w + " / 50";
+        document.getElementById('subBtn').disabled = w < 50;
+        if(w >= 50) document.getElementById('wordLabel').className = "counter ready";
+    }
+
+    function withdraw() {
+        localStorage.setItem('done3', 'true');
+        location.reload();
+    }
+
+    window.onload = refreshSite;
+</script>
+</body>
+</html>
